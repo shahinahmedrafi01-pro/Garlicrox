@@ -1,8 +1,12 @@
-"""Welcome and goodbye messages."""
+"""Welcome and goodbye messages (HavenCraft-style layout)."""
+import os
+
 import discord
 from discord.ext import commands
 
 import config
+
+BANNER_PATH = os.path.join(os.path.dirname(__file__), "..", "assets", "welcome_banner.png")
 
 
 class Welcome(commands.Cog):
@@ -16,14 +20,37 @@ class Welcome(commands.Cog):
         channel = member.guild.get_channel(config.CHANNELS["welcome"])
         if not channel:
             return
+        rules = member.guild.get_channel(config.CHANNELS["rules"])
+        chat = member.guild.get_channel(config.CHANNELS["global_chat"])
         embed = discord.Embed(
-            description=config.WELCOME_TEXT.format(user=member.mention),
-            color=0x2ECC71,
+            title="⚔️ WELCOME TO GARLICROX.TO ⚔️",
+            description=f"👤 Hello!\n{member.mention}",
+            color=0x14B8CC,
         )
         embed.set_thumbnail(url=member.display_avatar.url)
+        # Spacer pushes the fields below the thumbnail so the channel
+        # mentions stay on straight, full-width lines.
+        embed.add_field(name="​", value="​", inline=False)
+        embed.add_field(
+            name="📋 GET STARTED:",
+            value=(
+                f"📜 Rules — {rules.mention if rules else '#rules'}\n"
+                f"💬 Chat — {chat.mention if chat else '#global-chat'}"
+            ),
+            inline=False,
+        )
+        embed.add_field(
+            name="​",
+            value="⚠️ *Read rules first!*\n\n🎮 GL HF!",
+            inline=False,
+        )
         embed.set_footer(text=f"Member #{member.guild.member_count}")
+        file = None
+        if os.path.exists(BANNER_PATH):
+            file = discord.File(BANNER_PATH, filename="welcome_banner.png")
+            embed.set_image(url="attachment://welcome_banner.png")
         try:
-            await channel.send(embed=embed)
+            await channel.send(embed=embed, file=file)
         except discord.HTTPException as exc:
             print(f"welcome failed: {exc!r}", flush=True)
 
@@ -34,11 +61,11 @@ class Welcome(commands.Cog):
         channel = member.guild.get_channel(config.CHANNELS["good_bye"])
         if not channel:
             return
+        name = member.display_name
         embed = discord.Embed(
-            description=config.GOODBYE_TEXT.format(user=str(member)),
-            color=0xE74C3C,
+            description=f"**{name} left.**\n\nThank you {name} for being our member ❤️",
+            color=0x14B8CC,
         )
-        embed.set_thumbnail(url=member.display_avatar.url)
         try:
             await channel.send(embed=embed)
         except discord.HTTPException as exc:
