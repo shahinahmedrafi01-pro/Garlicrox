@@ -65,13 +65,13 @@ class SelfRoles(commands.Cog):
     async def on_ready(self):
         if self._ready_done:
             return
-        self._ready_done = True
         guild = self.bot.get_guild(config.GUILD_ID)
         if not guild:
             return
         channel = await storage.ensure_setup_channel(guild)
         existing = await storage.find_bot_message(channel, "garlicrox-selfroles")
         if existing:
+            self._ready_done = True
             return
         embed = discord.Embed(
             title="🎮 Pick your roles",
@@ -83,6 +83,7 @@ class SelfRoles(commands.Cog):
         )
         embed.set_footer(text="garlicrox-selfroles")
         await channel.send(embed=embed, view=SelfRolesView())
+        self._ready_done = True
 
 
 async def setup(bot):
