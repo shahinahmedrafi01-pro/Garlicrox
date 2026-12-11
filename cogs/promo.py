@@ -243,7 +243,6 @@ class Promo(commands.Cog):
     async def on_ready(self):
         if self._ready_done:
             return
-        self._ready_done = True
         guild = self.bot.get_guild(config.GUILD_ID)
         if guild:
             await storage.ensure_promo_requests_channel(guild)
@@ -252,7 +251,9 @@ class Promo(commands.Cog):
                 existing = await storage.find_bot_message(channel, "garlicrox-sticky")
                 if not existing:
                     await self.refresh_sticky(channel)
+            self._ready_done = True
 
+        self._ready_done = True
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
         if message.author.bot:
