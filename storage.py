@@ -75,6 +75,14 @@ async def ensure_setup_channel(guild: discord.Guild):
     )
 
 
+def is_marker(message: discord.Message, marker: str) -> bool:
+    """True if this message is the bot's marker message (embed footer)."""
+    for emb in message.embeds:
+        if emb.footer and emb.footer.text and marker in emb.footer.text:
+            return True
+    return marker in (message.content or "")
+
+
 async def find_bot_message(channel: discord.TextChannel, marker: str, limit: int = 50):
     """Find the bot's own message whose embed footer contains marker."""
     if channel is None:
