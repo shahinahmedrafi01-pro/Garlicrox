@@ -147,20 +147,22 @@ class Moderation(commands.Cog):
 
     @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="unmute", description="Remove a mute (timeout)")
+    @app_commands.describe(member="Member to unmute", reason="Reason (optional)")
     @staff_only()
-    async def unmute(self, interaction: discord.Interaction, member: discord.Member):
+    async def unmute(self, interaction: discord.Interaction, member: discord.Member,
+                     reason: str = "Unmuted by staff"):
         await interaction.response.defer()
-        await member.timeout(None, reason="Unmuted by staff")
-        await storage.log_case(interaction.guild, "unmute", member, interaction.user, "")
+        await member.timeout(None, reason=reason)
+        await storage.log_case(interaction.guild, "unmute", member, interaction.user, reason)
         await interaction.followup.send(f"🔊 Unmuted {member.mention}")
 
     # ------------------------------------------------------------ warn
     @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="warn", description="Warn a member (DM + case record)")
-    @app_commands.describe(member="Member to warn", reason="Reason (optional)")
+    @app_commands.describe(member="Member to warn", reason="Reason (required - sent to the member's inbox)")
     @staff_only()
     async def warn(self, interaction: discord.Interaction, member: discord.Member,
-                   reason: str = "No reason given"):
+                   reason: str):
         await interaction.response.defer()
         await storage.log_case(interaction.guild, "warn", member, interaction.user, reason)
         await self._dm(member, f"⚠️ You received a warning in Garlicrox.to.\n**Reason:** {reason}")
