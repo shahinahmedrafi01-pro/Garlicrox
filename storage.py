@@ -54,6 +54,12 @@ async def ensure_setup_channel(guild: discord.Guild):
     overwrites = {
         everyone: discord.PermissionOverwrite(view_channel=False),
     }
+    bot_role = guild.get_role(config.ROLES["bot"])
+    if bot_role:
+        overwrites[bot_role] = discord.PermissionOverwrite(
+            view_channel=True, send_messages=True, embed_links=True,
+            read_message_history=True,
+        )
     for role in (verified, member):
         if role:
             overwrites[role] = discord.PermissionOverwrite(
