@@ -2,6 +2,11 @@
 
 GUILD_ID = 1517568078416838696
 
+# Verification gate. False = new joiners get member roles automatically
+# (Rafi turned verification off temporarily on 2026-12-11). Set True to
+# restore the Verify Now flow.
+VERIFY_ENABLED = False
+
 ROLES = {
     "owner": 1580553126363013161,
     "co_owner": 1580563905938460863,

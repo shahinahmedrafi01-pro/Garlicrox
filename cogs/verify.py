@@ -90,12 +90,22 @@ class Verify(commands.Cog):
     async def on_member_join(self, member: discord.Member):
         if member.bot or member.guild.id != config.GUILD_ID:
             return
-        role = member.guild.get_role(config.ROLES["unverified"])
-        if role and role not in member.roles:
-            try:
-                await member.add_roles(role, reason="New member (unverified)")
-            except discord.HTTPException as exc:
-                print(f"join role failed for {member.id}: {exc!r}", flush=True)
+        guild = member.guild
+        try:
+            if config.VERIFY_ENABLED:
+                role = guild.get_role(config.ROLES["unverified"])
+                if role and role not in member.roles:
+                    await member.add_roles(role, reason="New member (unverified)")
+            else:
+                # Verification temporarily off: grant member roles at once.
+                keys = ("verified", "member", "announcement_ping",
+                        "giveaway_ping", "yt_upload_ping")
+                roles = [guild.get_role(config.ROLES[k]) for k in keys
+                         if guild.get_role(config.ROLES[k])]
+                if roles:
+                    await member.add_roles(*roles, reason="Auto-verified (verification off)")
+        except discord.HTTPException as exc:
+            print(f"join role failed for {member.id}: {exc!r}", flush=True)
 
     async def _post_loop(self):
         await self.bot.wait_until_ready()
