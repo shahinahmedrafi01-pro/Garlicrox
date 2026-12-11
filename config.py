@@ -63,6 +63,7 @@ REJECT_REASONS = [
 ]
 
 STICKY_TEXT = (
+    "🎬 **Want to promote your edit?**\n"
     "Submit your video link below. Our staff will review it, "
     "and approved edits will be featured in this channel."
 )
