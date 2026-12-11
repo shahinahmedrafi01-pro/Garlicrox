@@ -206,7 +206,7 @@ class StickyView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=None)
 
-    @discord.ui.button(label="Send Promotion Request", style=discord.ButtonStyle.primary,
+    @discord.ui.button(label="📥 Submit Your Edit", style=discord.ButtonStyle.primary,
                        emoji="📩", custom_id="promo_request_start")
     async def request(self, interaction: discord.Interaction, button: discord.ui.Button):
         await interaction.response.send_modal(RequestModal())
