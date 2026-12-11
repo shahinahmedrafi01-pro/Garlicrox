@@ -54,6 +54,8 @@ CHANNELS = {
     "promotion": 1580586729742536765,  # edits channel
     "logs": 1580681424841736294,
     "staff_chat": 1580590501743042685,
+    "setup": 1580762287122288751,
+    "promo_requests": 1580821202388123748,
 }
 # setup channel + promo-requests channel IDs are created at deploy and stored in DB config.
 

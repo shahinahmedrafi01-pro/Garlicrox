@@ -26,6 +26,11 @@ def find_channel_by_name(guild: discord.Guild, name_part: str):
 
 
 async def ensure_promo_requests_channel(guild: discord.Guild):
+    # Fixed channel ID first: name matching broke when the channel was
+    # renamed to small-caps, which made the bot create duplicates.
+    ch = guild.get_channel(config.CHANNELS.get("promo_requests", 0))
+    if ch:
+        return ch
     ch = find_channel_by_name(guild, "promo-requests")
     if ch:
         return ch
@@ -44,6 +49,9 @@ async def ensure_promo_requests_channel(guild: discord.Guild):
 
 
 async def ensure_setup_channel(guild: discord.Guild):
+    ch = guild.get_channel(config.CHANNELS.get("setup", 0))
+    if ch:
+        return ch
     ch = find_channel_by_name(guild, "setup")
     if ch:
         return ch
