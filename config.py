@@ -44,6 +44,7 @@ CHANNELS = {
     "verify_now": 1580583308499361792,
     "rules": 1580585358284824686,
     "welcome": 1580584616115306506,
+    "good_bye": 1580584668330332312,
     "promotion": 1580586729742536765,  # edits channel
     "logs": 1580681424841736294,
     "staff_chat": 1580590501743042685,
@@ -69,6 +70,8 @@ WELCOME_TEXT = (
     "Welcome to **Garlicrox.to**, {user}! 🎉\n"
     "Please read the rules and verify yourself to unlock the full server."
 )
+
+GOODBYE_TEXT = "**{user}** has left Garlicrox.to. 👋"
 
 VERIFY_TEXT = (
     "👋 **Welcome to Garlicrox.to!**\n"

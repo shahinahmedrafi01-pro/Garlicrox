@@ -1,8 +1,9 @@
-"""Jail / blacklist commands (custom role logic).
-
-Ban, kick, timeout and warn are handled by ProBot. Case records are
-written as embeds in the logs channel (footer marker "garlicrox-case").
+"""Moderation commands: jail / blacklist (custom role logic) plus
+ban, kick, timeout and warn. Case records are written as embeds in
+the logs channel (footer marker "garlicrox-case").
 """
+from datetime import timedelta
+
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -83,6 +84,45 @@ class Moderation(commands.Cog):
             await member.add_roles(*roles, reason="Unblacklisted")
         await storage.log_case(guild, "unblacklist", member, interaction.user, "")
         await interaction.response.send_message(f"✅ Unblacklisted {member.mention}")
+
+    @app_commands.command(name="ban", description="Ban a member")
+    @staff_only()
+    async def ban(self, interaction: discord.Interaction, member: discord.Member,
+                  reason: str = "No reason given"):
+        await self._dm(member, f"🔨 You were banned from Garlicrox.to.\n**Reason:** {reason}")
+        await member.ban(reason=reason)
+        await storage.log_case(interaction.guild, "ban", member, interaction.user, reason)
+        await interaction.response.send_message(f"🔨 Banned {member.mention} — {reason}")
+
+    @app_commands.command(name="kick", description="Kick a member")
+    @staff_only()
+    async def kick(self, interaction: discord.Interaction, member: discord.Member,
+                   reason: str = "No reason given"):
+        await self._dm(member, f"👢 You were kicked from Garlicrox.to.\n**Reason:** {reason}")
+        await member.kick(reason=reason)
+        await storage.log_case(interaction.guild, "kick", member, interaction.user, reason)
+        await interaction.response.send_message(f"👢 Kicked {member.mention} — {reason}")
+
+    @app_commands.command(name="timeout", description="Timeout a member (minutes)")
+    @staff_only()
+    async def timeout(self, interaction: discord.Interaction, member: discord.Member,
+                      minutes: int, reason: str = "No reason given"):
+        minutes = max(1, min(minutes, 40320))  # Discord max: 28 days
+        await member.timeout(timedelta(minutes=minutes), reason=reason)
+        await storage.log_case(interaction.guild, "timeout", member, interaction.user,
+                               f"{reason} ({minutes} min)")
+        await self._dm(member, f"⏱️ You were timed out in Garlicrox.to for {minutes} minutes.\n"
+                               f"**Reason:** {reason}")
+        await interaction.response.send_message(
+            f"⏱️ Timed out {member.mention} for {minutes} min — {reason}")
+
+    @app_commands.command(name="warn", description="Warn a member (DM + case record)")
+    @staff_only()
+    async def warn(self, interaction: discord.Interaction, member: discord.Member,
+                   reason: str = "No reason given"):
+        await storage.log_case(interaction.guild, "warn", member, interaction.user, reason)
+        await self._dm(member, f"⚠️ You received a warning in Garlicrox.to.\n**Reason:** {reason}")
+        await interaction.response.send_message(f"⚠️ Warned {member.mention} — {reason}")
 
     async def _last_blacklist_roles(self, guild: discord.Guild, user_id: int):
         channel = guild.get_channel(config.CHANNELS["logs"])

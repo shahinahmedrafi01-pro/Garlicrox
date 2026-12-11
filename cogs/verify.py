@@ -15,12 +15,15 @@ class GenderSelect(discord.ui.Select):
         super().__init__(placeholder="Select your gender", options=options, custom_id="verify_gender")
 
     async def callback(self, interaction: discord.Interaction):
+        # Answer Discord immediately so the interaction never times out,
+        # then do the slower role work and reply via followup.
+        await interaction.response.defer(ephemeral=True)
         member = interaction.user
         guild = interaction.guild
         jailed = guild.get_role(config.ROLES["jailed"])
         blacklisted = guild.get_role(config.ROLES["blacklisted"])
         if jailed in member.roles or blacklisted in member.roles:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 "You cannot verify while jailed or blacklisted. Please open a ticket to appeal.",
                 ephemeral=True,
             )
@@ -40,7 +43,7 @@ class GenderSelect(discord.ui.Select):
         unverified = guild.get_role(config.ROLES["unverified"])
         if unverified in member.roles:
             await member.remove_roles(unverified, reason="Verified")
-        await interaction.response.send_message(
+        await interaction.followup.send(
             "✅ You are verified! The full server is now open for you. Enjoy Garlicrox.to! 🎉",
             ephemeral=True,
         )
@@ -82,6 +85,17 @@ class Verify(commands.Cog):
     async def cog_load(self):
         self.bot.add_view(VerifyView())
         self._post_task = asyncio.create_task(self._post_loop())
+
+    @commands.Cog.listener()
+    async def on_member_join(self, member: discord.Member):
+        if member.bot or member.guild.id != config.GUILD_ID:
+            return
+        role = member.guild.get_role(config.ROLES["unverified"])
+        if role and role not in member.roles:
+            try:
+                await member.add_roles(role, reason="New member (unverified)")
+            except discord.HTTPException as exc:
+                print(f"join role failed for {member.id}: {exc!r}", flush=True)
 
     async def _post_loop(self):
         await self.bot.wait_until_ready()
