@@ -84,7 +84,6 @@ class Verify(commands.Cog):
     async def on_ready(self):
         if self._ready_done:
             return
-        self._ready_done = True
         guild = self.bot.get_guild(config.GUILD_ID)
         if not guild:
             return
@@ -93,10 +92,12 @@ class Verify(commands.Cog):
             return
         existing = await storage.find_bot_message(channel, "garlicrox-verify")
         if existing:
+            self._ready_done = True
             return
         embed = discord.Embed(description=config.VERIFY_TEXT, color=0x2ECC71)
         embed.set_footer(text="garlicrox-verify")
         await channel.send(embed=embed, view=VerifyView())
+        self._ready_done = True
 
 
 async def setup(bot):
