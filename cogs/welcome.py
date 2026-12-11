@@ -1,4 +1,6 @@
 """Welcome and goodbye messages (HavenCraft-style layout)."""
+import base64
+import io
 import os
 
 import discord
@@ -6,7 +8,18 @@ from discord.ext import commands
 
 import config
 
-BANNER_PATH = os.path.join(os.path.dirname(__file__), "..", "assets", "welcome_banner.png")
+BANNER_B64_PATH = os.path.join(
+    os.path.dirname(__file__), "..", "assets", "banner_b64.txt"
+)
+
+
+def _banner_file():
+    try:
+        with open(BANNER_B64_PATH) as fh:
+            data = base64.b64decode(fh.read().strip())
+    except (OSError, ValueError):
+        return None
+    return discord.File(io.BytesIO(data), filename="welcome_banner.jpg")
 
 
 class Welcome(commands.Cog):
@@ -23,19 +36,18 @@ class Welcome(commands.Cog):
         rules = member.guild.get_channel(config.CHANNELS["rules"])
         chat = member.guild.get_channel(config.CHANNELS["global_chat"])
         embed = discord.Embed(
-            title="🎬 WELCOME TO GARLICROX.TO 🎬",
-            description=f"👤 Hello!\n{member.mention}",
+            description=(
+                "## 🎬 WELCOME TO GARLICROX.TO 🎬\n"
+                f"👤 Hello!\n{member.mention}"
+            ),
             color=0x14B8CC,
         )
         embed.set_thumbnail(url=member.display_avatar.url)
-        # Spacer pushes the fields below the thumbnail so the channel
-        # mentions stay on straight, full-width lines.
-        embed.add_field(name="​", value="​", inline=False)
         embed.add_field(
             name="📋 GET STARTED:",
             value=(
-                f"📜 Rules — {rules.mention if rules else '#rules'}\n"
-                f"💬 Chat — {chat.mention if chat else '#global-chat'}"
+                f"📜 {rules.mention if rules else '#rules'}\n"
+                f"💬 {chat.mention if chat else '#global-chat'}"
             ),
             inline=False,
         )
@@ -45,10 +57,9 @@ class Welcome(commands.Cog):
             inline=False,
         )
         embed.set_footer(text=f"Member #{member.guild.member_count}")
-        file = None
-        if os.path.exists(BANNER_PATH):
-            file = discord.File(BANNER_PATH, filename="welcome_banner.png")
-            embed.set_image(url="attachment://welcome_banner.png")
+        file = _banner_file()
+        if file:
+            embed.set_image(url="attachment://welcome_banner.jpg")
         try:
             await channel.send(embed=embed, file=file)
         except discord.HTTPException as exc:
