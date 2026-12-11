@@ -256,10 +256,14 @@ class Promo(commands.Cog):
         self._ready_done = True
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
-        if message.author.bot:
+        if message.channel.id != config.CHANNELS["promotion"]:
             return
-        if message.channel.id == config.CHANNELS["promotion"]:
-            await self.refresh_sticky(message.channel)
+        # Keep the sticky at the very bottom: any new message (including the
+        # bot's own approved promo posts) pushes it down again. Skip only
+        # the sticky message itself to avoid a loop.
+        if storage.is_marker(message, "garlicrox-sticky"):
+            return
+        await self.refresh_sticky(message.channel)
 
 
 async def setup(bot):
