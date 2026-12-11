@@ -56,10 +56,11 @@ class Welcome(commands.Cog):
             value="⚠️ *Read rules first!*\n\n🎮 GL HF!",
             inline=False,
         )
-        embed.set_footer(text=f"Member #{member.guild.member_count}")
         file = _banner_file()
         if file:
             embed.set_image(url="attachment://welcome_banner.jpg")
+        else:
+            print("welcome banner file missing/unreadable", flush=True)
         try:
             await channel.send(embed=embed, file=file)
         except discord.HTTPException as exc:
