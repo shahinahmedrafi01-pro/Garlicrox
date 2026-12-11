@@ -41,13 +41,12 @@ class Rules(commands.Cog):
 
     async def _post_loop(self):
         await self.bot.wait_until_ready()
-        while not self._ready_done:
+        while True:
             try:
                 await self._post_once()
             except Exception as exc:
                 print(f"rules post retry: {exc!r}", flush=True)
-            if not self._ready_done:
-                await asyncio.sleep(60)
+            await asyncio.sleep(60 if not self._ready_done else 300)
 
     async def _post_once(self):
         guild = self.bot.get_guild(config.GUILD_ID)

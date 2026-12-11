@@ -79,7 +79,31 @@ VERIFY_TEXT = (
 )
 
 RULES = {
-    "chat": "💬 **Chat Rules**\n1. Be respectful to everyone.\n2. No spam, no self-promotion outside the promotion channel.\n3. No NSFW or offensive content.\n4. Keep conversations in the right channels.",
-    "voice": "🎙️ **Voice Rules**\n1. No screaming or ear-rape.\n2. No soundboards spam.\n3. Respect others' turn to speak.\n4. Staff can move or mute disruptive users.",
-    "staff": "🛡️ **Staff Rules**\n1. Staff decisions are final — appeal in a ticket.\n2. Do not ping staff without a real reason.\n3. Report problems through the ticket system.",
+    "chat": (
+        "💬 **Chat Rules**\n"
+        "1. Be respectful to everyone. No hate speech, harassment, or bullying.\n"
+        "2. No spam, flooding, or excessive caps.\n"
+        "3. No self-promotion outside the promotion channel.\n"
+        "4. No NSFW, gore, or offensive content.\n"
+        "5. No advertising other servers without staff permission.\n"
+        "6. Keep conversations in the right channels.\n"
+        "7. No sharing personal information of others.\n"
+        "8. Follow Discord's Terms of Service and Community Guidelines."
+    ),
+    "voice": (
+        "🎙️ **Voice Rules**\n"
+        "1. No screaming, ear-rape, or loud background noise.\n"
+        "2. No soundboard or music spam.\n"
+        "3. Respect others' turn to speak; do not talk over people.\n"
+        "4. No recording others without their permission.\n"
+        "5. Staff can move, mute, or disconnect disruptive users."
+    ),
+    "staff": (
+        "🛡️ **Staff Rules**\n"
+        "1. Staff decisions are final; appeal through a ticket, not in chat.\n"
+        "2. Do not argue with staff in public channels.\n"
+        "3. Impersonating staff is strictly prohibited.\n"
+        "4. Report rule-breakers to staff instead of fighting back.\n"
+        "5. Breaking rules can lead to warn, timeout, jail, kick, or ban depending on severity."
+    ),
 }
