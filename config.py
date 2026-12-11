@@ -56,6 +56,8 @@ CHANNELS = {
     "staff_chat": 1580590501743042685,
     "setup": 1580762287122288751,
     "promo_requests": 1580821202388123748,
+    "jail": 1580584023867007017,
+    "blacklist": 1580584075113009222,
 }
 # setup channel + promo-requests channel IDs are created at deploy and stored in DB config.
 

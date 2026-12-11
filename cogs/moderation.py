@@ -79,6 +79,61 @@ class Moderation(commands.Cog):
         except (discord.Forbidden, discord.HTTPException):
             pass
 
+    async def _open_case_thread(self, guild, channel_key, member, title, body):
+        """Private thread visible only to this member + staff."""
+        channel = guild.get_channel(config.CHANNELS[channel_key])
+        if channel is None:
+            return None
+        try:
+            thread = await channel.create_thread(
+                name=f"{title}-{member.name}"[:100],
+                type=discord.ChannelType.private_thread,
+                invitable=False,
+                reason="Garlicrox moderation case",
+            )
+            await thread.add_user(member)
+            embed = discord.Embed(description=body, color=0xE74C3C)
+            embed.set_footer(text="garlicrox-case-thread")
+            await thread.send(content=member.mention, embed=embed)
+            return thread
+        except discord.HTTPException as exc:
+            print(f"case thread failed: {exc!r}", flush=True)
+            return None
+
+    async def _close_case_thread(self, guild, member, action):
+        thread_id = await self._last_case_field(guild, action, member.id, "Thread ID")
+        if not thread_id or not thread_id.isdigit():
+            return
+        thread = guild.get_thread(int(thread_id))
+        if thread is None:
+            try:
+                thread = await guild.fetch_channel(int(thread_id))
+            except discord.HTTPException:
+                return
+        try:
+            await thread.remove_user(member)
+            await thread.edit(archived=True, locked=True, reason="Case closed")
+        except discord.HTTPException as exc:
+            print(f"close thread failed: {exc!r}", flush=True)
+
+    async def _last_case_field(self, guild, action, user_id, field_name):
+        channel = guild.get_channel(config.CHANNELS["logs"])
+        if channel is None:
+            return None
+        async for msg in channel.history(limit=300):
+            if not msg.embeds:
+                continue
+            emb = msg.embeds[0]
+            if not emb.footer or "garlicrox-case" not in (emb.footer.text or ""):
+                continue
+            if emb.title != f"Case: {action}":
+                continue
+            fields = {f.name: f.value for f in emb.fields}
+            if f"({user_id})" not in (fields.get("User") or ""):
+                continue
+            return fields.get(field_name)
+        return None
+
     def _expiry_extra(self, duration: timedelta | None) -> dict:
         if not duration:
             return {}
@@ -196,9 +251,19 @@ class Moderation(commands.Cog):
             return
         jailed = interaction.guild.get_role(config.ROLES["jailed"])
         await member.add_roles(jailed, reason=reason)
-        await storage.log_case(interaction.guild, "jail", member, interaction.user, reason,
-                               extra=self._expiry_extra(duration))
         until = f" for {fmt_duration(duration)}" if duration else ""
+        thread = await self._open_case_thread(
+            interaction.guild, "jail", member, "jail",
+            f"🔒 **You were jailed in Garlicrox.to{until}.**\n"
+            f"**Reason:** {reason}\n\n"
+            "This thread is private — only you and staff can see it. "
+            "You can appeal here.",
+        )
+        extra = self._expiry_extra(duration)
+        if thread:
+            extra["Thread ID"] = str(thread.id)
+        await storage.log_case(interaction.guild, "jail", member, interaction.user, reason,
+                               extra=extra)
         await self._dm(member, f"🔒 You were jailed in Garlicrox.to{until}.\n**Reason:** {reason}\n"
                                "You can appeal in the jail channel.")
         await interaction.followup.send(f"🔒 Jailed {member.mention}{until} — {reason}")
@@ -215,6 +280,7 @@ class Moderation(commands.Cog):
         jailed = guild.get_role(config.ROLES["jailed"])
         if jailed and jailed in member.roles:
             await member.remove_roles(jailed, reason=reason)
+        await self._close_case_thread(guild, member, "jail")
         await storage.log_case(guild, "unjail", member, moderator, reason)
 
     # ------------------------------------------------------- blacklist
@@ -239,10 +305,19 @@ class Moderation(commands.Cog):
         if removed:
             await member.remove_roles(*removed, reason="Blacklisted")
         await member.add_roles(guild.get_role(config.ROLES["blacklisted"]), reason=reason)
+        until = f" for {fmt_duration(duration)}" if duration else ""
+        thread = await self._open_case_thread(
+            guild, "blacklist", member, "blacklist",
+            f"⛔ **You were blacklisted in Garlicrox.to{until}.**\n"
+            f"**Reason:** {reason}\n\n"
+            "This thread is private — only you and staff can see it. "
+            "You can appeal here.",
+        )
         extra = {"Removed role IDs": ",".join(str(r.id) for r in removed) or "-"}
         extra.update(self._expiry_extra(duration))
+        if thread:
+            extra["Thread ID"] = str(thread.id)
         await storage.log_case(guild, "blacklist", member, interaction.user, reason, extra=extra)
-        until = f" for {fmt_duration(duration)}" if duration else ""
         await self._dm(member, f"⛔ You were blacklisted in Garlicrox.to{until}.\n**Reason:** {reason}")
         await interaction.followup.send(f"⛔ Blacklisted {member.mention}{until} — {reason}")
 
@@ -264,6 +339,7 @@ class Moderation(commands.Cog):
         roles = [guild.get_role(r) for r in restore_ids if guild.get_role(r)]
         if roles:
             await member.add_roles(*roles, reason=reason)
+        await self._close_case_thread(guild, member, "blacklist")
         await storage.log_case(guild, "unblacklist", member, moderator, reason)
 
     # --------------------------------------------------------- expiry
