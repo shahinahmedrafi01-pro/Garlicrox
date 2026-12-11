@@ -1,4 +1,6 @@
 """Rules dropdown in the rules channel (Febro-style)."""
+import asyncio
+
 import discord
 from discord.ext import commands
 
@@ -35,11 +37,19 @@ class Rules(commands.Cog):
 
     async def cog_load(self):
         self.bot.add_view(RulesView())
+        self._post_task = asyncio.create_task(self._post_loop())
 
-    @commands.Cog.listener()
-    async def on_ready(self):
-        if self._ready_done:
-            return
+    async def _post_loop(self):
+        await self.bot.wait_until_ready()
+        while not self._ready_done:
+            try:
+                await self._post_once()
+            except Exception as exc:
+                print(f"rules post retry: {exc!r}", flush=True)
+            if not self._ready_done:
+                await asyncio.sleep(60)
+
+    async def _post_once(self):
         guild = self.bot.get_guild(config.GUILD_ID)
         if not guild:
             return
