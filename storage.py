@@ -104,4 +104,7 @@ async def log_case(guild: discord.Guild, action: str, target: discord.Member,
         for k, v in extra.items():
             embed.add_field(name=k, value=str(v), inline=False)
     embed.set_footer(text="garlicrox-case")
-    await channel.send(embed=embed)
+    try:
+        await channel.send(embed=embed)
+    except discord.HTTPException as exc:
+        print(f"log_case failed: {exc!r}", flush=True)

@@ -31,29 +31,35 @@ class Moderation(commands.Cog):
         except discord.Forbidden:
             pass
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="jail", description="Jail a member (read-only)")
     @staff_only()
     async def jail(self, interaction: discord.Interaction, member: discord.Member,
                    reason: str = "No reason given"):
+        await interaction.response.defer()
         jailed = interaction.guild.get_role(config.ROLES["jailed"])
         await member.add_roles(jailed, reason=reason)
         await storage.log_case(interaction.guild, "jail", member, interaction.user, reason)
         await self._dm(member, f"🔒 You were jailed in Garlicrox.to.\n**Reason:** {reason}\n"
                                "You can appeal in the jail channel.")
-        await interaction.response.send_message(f"🔒 Jailed {member.mention} — {reason}")
+        await interaction.followup.send(f"🔒 Jailed {member.mention} — {reason}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="unjail", description="Release a jailed member")
     @staff_only()
     async def unjail(self, interaction: discord.Interaction, member: discord.Member):
+        await interaction.response.defer()
         jailed = interaction.guild.get_role(config.ROLES["jailed"])
         await member.remove_roles(jailed, reason="Unjailed by staff")
         await storage.log_case(interaction.guild, "unjail", member, interaction.user, "")
-        await interaction.response.send_message(f"🔓 Unjailed {member.mention}")
+        await interaction.followup.send(f"🔓 Unjailed {member.mention}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="blacklist", description="Blacklist a member (removes member roles)")
     @staff_only()
     async def blacklist(self, interaction: discord.Interaction, member: discord.Member,
                         reason: str = "No reason given"):
+        await interaction.response.defer()
         guild = interaction.guild
         removed = []
         for key in RESTORE_KEYS:
@@ -68,11 +74,13 @@ class Moderation(commands.Cog):
             extra={"Removed role IDs": ",".join(str(r.id) for r in removed) or "-"},
         )
         await self._dm(member, f"⛔ You were blacklisted in Garlicrox.to.\n**Reason:** {reason}")
-        await interaction.response.send_message(f"⛔ Blacklisted {member.mention} — {reason}")
+        await interaction.followup.send(f"⛔ Blacklisted {member.mention} — {reason}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="unblacklist", description="Remove blacklist (restores member roles)")
     @staff_only()
     async def unblacklist(self, interaction: discord.Interaction, member: discord.Member):
+        await interaction.response.defer()
         guild = interaction.guild
         await member.remove_roles(guild.get_role(config.ROLES["blacklisted"]),
                                   reason="Unblacklisted")
@@ -83,46 +91,54 @@ class Moderation(commands.Cog):
         if roles:
             await member.add_roles(*roles, reason="Unblacklisted")
         await storage.log_case(guild, "unblacklist", member, interaction.user, "")
-        await interaction.response.send_message(f"✅ Unblacklisted {member.mention}")
+        await interaction.followup.send(f"✅ Unblacklisted {member.mention}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="ban", description="Ban a member")
     @staff_only()
     async def ban(self, interaction: discord.Interaction, member: discord.Member,
                   reason: str = "No reason given"):
+        await interaction.response.defer()
         await self._dm(member, f"🔨 You were banned from Garlicrox.to.\n**Reason:** {reason}")
         await member.ban(reason=reason)
         await storage.log_case(interaction.guild, "ban", member, interaction.user, reason)
-        await interaction.response.send_message(f"🔨 Banned {member.mention} — {reason}")
+        await interaction.followup.send(f"🔨 Banned {member.mention} — {reason}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="kick", description="Kick a member")
     @staff_only()
     async def kick(self, interaction: discord.Interaction, member: discord.Member,
                    reason: str = "No reason given"):
+        await interaction.response.defer()
         await self._dm(member, f"👢 You were kicked from Garlicrox.to.\n**Reason:** {reason}")
         await member.kick(reason=reason)
         await storage.log_case(interaction.guild, "kick", member, interaction.user, reason)
-        await interaction.response.send_message(f"👢 Kicked {member.mention} — {reason}")
+        await interaction.followup.send(f"👢 Kicked {member.mention} — {reason}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="timeout", description="Timeout a member (minutes)")
     @staff_only()
     async def timeout(self, interaction: discord.Interaction, member: discord.Member,
                       minutes: int, reason: str = "No reason given"):
+        await interaction.response.defer()
         minutes = max(1, min(minutes, 40320))  # Discord max: 28 days
         await member.timeout(timedelta(minutes=minutes), reason=reason)
         await storage.log_case(interaction.guild, "timeout", member, interaction.user,
                                f"{reason} ({minutes} min)")
         await self._dm(member, f"⏱️ You were timed out in Garlicrox.to for {minutes} minutes.\n"
                                f"**Reason:** {reason}")
-        await interaction.response.send_message(
+        await interaction.followup.send(
             f"⏱️ Timed out {member.mention} for {minutes} min — {reason}")
 
+    @app_commands.default_permissions(administrator=True)
     @app_commands.command(name="warn", description="Warn a member (DM + case record)")
     @staff_only()
     async def warn(self, interaction: discord.Interaction, member: discord.Member,
                    reason: str = "No reason given"):
+        await interaction.response.defer()
         await storage.log_case(interaction.guild, "warn", member, interaction.user, reason)
         await self._dm(member, f"⚠️ You received a warning in Garlicrox.to.\n**Reason:** {reason}")
-        await interaction.response.send_message(f"⚠️ Warned {member.mention} — {reason}")
+        await interaction.followup.send(f"⚠️ Warned {member.mention} — {reason}")
 
     async def _last_blacklist_roles(self, guild: discord.Guild, user_id: int):
         channel = guild.get_channel(config.CHANNELS["logs"])
