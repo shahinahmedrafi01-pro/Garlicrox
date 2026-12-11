@@ -23,7 +23,7 @@ class Welcome(commands.Cog):
         rules = member.guild.get_channel(config.CHANNELS["rules"])
         chat = member.guild.get_channel(config.CHANNELS["global_chat"])
         embed = discord.Embed(
-            title="⚔️ WELCOME TO GARLICROX.TO ⚔️",
+            title="🎬 WELCOME TO GARLICROX.TO 🎬",
             description=f"👤 Hello!\n{member.mention}",
             color=0x14B8CC,
         )

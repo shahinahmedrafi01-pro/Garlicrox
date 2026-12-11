@@ -20,7 +20,7 @@ import config
 
 class GarlicroxBot(commands.Bot):
     async def setup_hook(self):
-        for cog in ("verify", "selfroles", "promo", "moderation", "rules", "welcome", "logging"):
+        for cog in ("verify", "selfroles", "promo", "moderation", "rules", "welcome", "logging", "poster"):
             await self.load_extension(f"cogs.{cog}")
         guild = discord.Object(id=config.GUILD_ID)
         self.tree.copy_global_to(guild=guild)
