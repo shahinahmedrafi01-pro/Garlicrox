@@ -61,9 +61,10 @@ async def main():
     intents.message_content = True
     intents.moderation = True
     await health_server()
-    # Discord sometimes rate-limits cloud IPs at login (HTTP 429). Retry
-    # with a calm backoff instead of crash-looping, which makes it worse.
-    delay = 30
+    # Discord/Cloudflare rate-limits cloud IPs at login (HTTP 429). Retrying
+    # while blocked extends the block, so back off hard: 3 min, doubling to
+    # a 15 min cap, instead of crash-looping.
+    delay = 180
     while True:
         bot = GarlicroxBot(command_prefix="!", intents=intents)
         try:
@@ -78,7 +79,7 @@ async def main():
             except Exception:
                 pass
             await asyncio.sleep(delay)
-            delay = min(delay * 2, 600)
+            delay = min(delay * 2, 900)
 
 
 if __name__ == "__main__":
