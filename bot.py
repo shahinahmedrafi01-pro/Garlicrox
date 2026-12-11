@@ -60,9 +60,25 @@ async def main():
     intents.members = True
     intents.message_content = True
     intents.moderation = True
-    bot = GarlicroxBot(command_prefix="!", intents=intents)
     await health_server()
-    await bot.start(token)
+    # Discord sometimes rate-limits cloud IPs at login (HTTP 429). Retry
+    # with a calm backoff instead of crash-looping, which makes it worse.
+    delay = 30
+    while True:
+        bot = GarlicroxBot(command_prefix="!", intents=intents)
+        try:
+            await bot.start(token)
+            return
+        except discord.LoginFailure:
+            raise SystemExit("Discord rejected the token (LoginFailure). Check DISCORD_TOKEN.")
+        except (discord.HTTPException, discord.ConnectionClosed, OSError) as exc:
+            print(f"Login/start failed ({exc!r}); retrying in {delay}s", flush=True)
+            try:
+                await bot.close()
+            except Exception:
+                pass
+            await asyncio.sleep(delay)
+            delay = min(delay * 2, 600)
 
 
 if __name__ == "__main__":
