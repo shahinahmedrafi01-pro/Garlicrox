@@ -64,6 +64,14 @@ class LinkGuard(commands.Cog):
         if isinstance(message.author, discord.Member) and self._is_staff(message.author):
             return
         has_link = bool(LINK_RE.search(message.content or ""))
+        if has_link and message.attachments:
+            # Upload with a link in the caption stays, but the link's
+            # embed preview is suppressed.
+            try:
+                await message.edit(suppress=True)
+            except discord.HTTPException:
+                pass
+            return
         if not has_link:
             # Text-only messages are removed silently; uploads (with or
             # without a caption) stay.
