@@ -56,11 +56,9 @@ class Welcome(commands.Cog):
             value="⚠️ *Read rules first!*\n\n🎮 GL HF!",
             inline=False,
         )
-        file = _banner_file()
-        if file:
-            embed.set_image(url="attachment://welcome_banner.jpg")
-        else:
-            print("welcome banner file missing/unreadable", flush=True)
+        # Banner removed on Rafi's order (2026-12-12); he will supply a
+        # new photo later. Re-enable by restoring the _banner_file block.
+        file = None
         try:
             await channel.send(embed=embed, file=file)
         except discord.HTTPException as exc:
