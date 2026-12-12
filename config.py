@@ -58,6 +58,7 @@ CHANNELS = {
     "promo_requests": 1580821202388123748,
     "jail": 1580584023867007017,
     "blacklist": 1580584075113009222,
+    "edits": 1580786094490779750,
 }
 # setup channel + promo-requests channel IDs are created at deploy and stored in DB config.
 
