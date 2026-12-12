@@ -53,7 +53,7 @@ class Welcome(commands.Cog):
         )
         embed.add_field(
             name="​",
-            value="⚠️ *Read rules first!*\n\n🎮 GL HF!",
+            value="⚠️ *Read rules first!*",
             inline=False,
         )
         # Banner removed on Rafi's order (2026-12-12); he will supply a
